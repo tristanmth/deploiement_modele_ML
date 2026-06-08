@@ -7,7 +7,6 @@ class CustomerFeatures(BaseModel):
     espece: str
     stadededeveloppement: str
 
-    anneedeplantation: int = Field(..., ge=1800, le=2100)
     hauteurarbre: Optional[float] = Field(None, ge=0)
 
     typenature: Optional[str] = None
@@ -18,4 +17,4 @@ class CustomerFeatures(BaseModel):
 
 class PredictionResponse(BaseModel):
     prediction: int
-    label: str
+    # label: str

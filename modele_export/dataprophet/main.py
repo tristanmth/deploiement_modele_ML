@@ -1,12 +1,33 @@
 from fastapi import FastAPI
 import uvicorn
+from contextlib import asynccontextmanager
+import joblib
+import numpy as np
+import pandas as pd
 
 from schemas import CustomerFeatures, PredictionResponse
+
+model = None
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    global model
+
+    # ---- STARTUP ----
+    model = joblib.load("model.joblib")
+    print("Modèle chargé en mémoire")
+
+    yield
+
+    # ---- SHUTDOWN ----
+    print("Arrêt de l'API")
+
 
 app = FastAPI(
     title="API Modèle ML",
     description="API permettant d'exposer un modèle de machine learning",
-    version="1.0"
+    version="1.0",
+    lifespan=lifespan
 )
 
 
@@ -25,16 +46,24 @@ async def root():
 @app.post("/api/predict", response_model=PredictionResponse)
 async def predict(features: CustomerFeatures):
 
-    # 🔥 prédiction factice (logique simple en attendant ton modèle)
-    fake = 1 if features.latitude > 45 else 0
+    X = pd.DataFrame([{
+        "genre_bota": features.genre_bota,
+        "espece": features.espece,
+        "stadededeveloppement": features.stadededeveloppement,
+        "hauteurarbre": features.hauteurarbre if features.hauteurarbre is not None else 0,
+        "typenature": features.typenature if features.typenature is not None else "unknown",
+        "latitude": features.latitude,
+        "longitude": features.longitude 
+    }])
 
-    label = "Arbre urbain" if fake == 1 else "Arbre rural"
+    pred = model.predict(X)[0]
 
     return PredictionResponse(
-        prediction=fake,
-        label=label
+        prediction=int(pred),
+        # label="OK" if pred ==1 else "KO"
     )
 
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
+
