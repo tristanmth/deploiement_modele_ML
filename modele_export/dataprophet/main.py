@@ -4,8 +4,11 @@ from contextlib import asynccontextmanager
 import joblib
 import numpy as np
 import pandas as pd
+import mlflow
 
 from schemas import CustomerFeatures, PredictionResponse
+
+mlflow.set_tracking_uri("http://localhost:5000")
 
 model = None
 
@@ -57,6 +60,15 @@ async def predict(features: CustomerFeatures):
     }])
 
     pred = model.predict(X)[0]
+
+    with mlflow.start_run():
+        mlflow.log_param("genre_bota", features.genre_bota)
+        mlflow.log_param("espece", features.espece)
+        mlflow.log_param("stadededeveloppement", features.stadededeveloppement)
+        mlflow.log_param("hauteurarbre", features.hauteurarbre)
+        mlflow.log_param("typenature", features.typenature)
+
+        mlflow.sklearn.log_model()
 
     return PredictionResponse(
         prediction=int(pred),
