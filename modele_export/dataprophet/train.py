@@ -39,8 +39,8 @@ X_train, X_test, y_train, y_test = train_test_split(
 # HYPERPARAMÈTRES
 # -----------------------------
 params = {
-    "n_estimators": 10,
-    "max_depth": 10,
+    "n_estimators": 15,
+    "max_depth": 15,
     "min_samples_split": 2
 }
 
