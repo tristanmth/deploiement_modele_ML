@@ -68,7 +68,7 @@ async def predict(features: CustomerFeatures):
         mlflow.log_param("hauteurarbre", features.hauteurarbre)
         mlflow.log_param("typenature", features.typenature)
 
-        mlflow.sklearn.log_model()
+        mlflow.sklearn.log_model(model, "model")
 
     return PredictionResponse(
         prediction=int(pred),

@@ -16,5 +16,5 @@ class CustomerFeatures(BaseModel):
 
 
 class PredictionResponse(BaseModel):
-    prediction: int
+    prediction: float
     # label: str
