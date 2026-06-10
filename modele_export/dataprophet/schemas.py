@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
 from typing import Optional
-
+from typing import Literal 
+from pydantic import BaseModel
 
 class CustomerFeatures(BaseModel):
     genre_bota: str
@@ -18,3 +19,14 @@ class CustomerFeatures(BaseModel):
 class PredictionResponse(BaseModel):
     prediction: float
     # label: str
+
+class HelpData(BaseModel):
+    genre_bota: str
+    espece: str
+    stadededeveloppement: str
+    hauteurarbre: float | None = None
+    typenature: str | None = None
+    latitude: float
+    longitude: float
+
+    label_correct: Literal["recent", "ancien"]

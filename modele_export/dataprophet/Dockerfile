@@ -17,6 +17,7 @@ RUN pip install --no-cache-dir \
     joblib \
     pydantic \
     mlflow \
+    prometheus-client \
     prometheus-fastapi-instrumentator
 
 COPY . .

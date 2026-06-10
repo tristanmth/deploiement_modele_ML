@@ -14,6 +14,10 @@ from prometheus_fastapi_instrumentator import Instrumentator
 from schemas import CustomerFeatures, PredictionResponse
 from metrics import prediction_counter, prediction_duration
 
+import json
+import uuid
+from schemas import CustomerFeatures, PredictionResponse, HelpData
+
 model = None
 
 @asynccontextmanager
@@ -55,6 +59,23 @@ async def custom_metrics():
         media_type=CONTENT_TYPE_LATEST
     )
 
+@app.post("/api/helpdata")
+async def save_help_data(data: HelpData):
+
+    os.makedirs("help_data", exist_ok=True)
+
+    filename = f"help_data/{uuid.uuid4()}.json"
+
+    payload = data.dict()
+
+    with open(filename, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=4)
+
+    return {
+        "message": "Feedback enregistré",
+        "file": filename
+    }
+
 @app.post("/api/predict", response_model=PredictionResponse)
 async def predict(features: CustomerFeatures):
     start = time.time()
@@ -71,8 +92,8 @@ async def predict(features: CustomerFeatures):
 
     pred = model.predict(X)[0]
 
-    # Label : récent si année > 2010, ancien sinon
-    result_label = "recent" if int(pred) > 2010 else "ancien"
+    # Label : récent si année > 2000, ancien sinon
+    result_label = "recent" if int(pred) > 2000 else "ancien"
 
     # Alimentation des métriques custom
     prediction_counter.labels(result=result_label).inc()
