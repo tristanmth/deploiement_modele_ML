@@ -16,7 +16,8 @@ RUN pip install --no-cache-dir \
     scikit-learn \
     joblib \
     pydantic \
-    mlflow
+    mlflow \
+    prometheus-fastapi-instrumentator
 
 COPY . .
 

@@ -7,6 +7,8 @@ import mlflow
 import mlflow.sklearn
 import os
 from schemas import CustomerFeatures, PredictionResponse
+from prometheus_fastapi_instrumentator import Instrumentator
+Instrumentator().instrument(app).expose(app)
 
 model = None
 
