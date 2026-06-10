@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.responses import Response
 import uvicorn
 from contextlib import asynccontextmanager
 import numpy as np
@@ -6,9 +7,12 @@ import pandas as pd
 import mlflow
 import mlflow.sklearn
 import os
-from schemas import CustomerFeatures, PredictionResponse
+import time
+
+from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
 from prometheus_fastapi_instrumentator import Instrumentator
-Instrumentator().instrument(app).expose(app)
+from schemas import CustomerFeatures, PredictionResponse
+from metrics import prediction_counter, prediction_duration
 
 model = None
 
@@ -31,6 +35,8 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+Instrumentator().instrument(app).expose(app)
+
 @app.get("/health")
 async def health():
     return {
@@ -42,8 +48,17 @@ async def health():
 async def root():
     return {"message": "API en ligne"}
 
+@app.get("/metrics/custom")
+async def custom_metrics():
+    return Response(
+        content=generate_latest(),
+        media_type=CONTENT_TYPE_LATEST
+    )
+
 @app.post("/api/predict", response_model=PredictionResponse)
 async def predict(features: CustomerFeatures):
+    start = time.time()
+
     X = pd.DataFrame([{
         "genre_bota": features.genre_bota,
         "espece": features.espece,
@@ -55,6 +70,13 @@ async def predict(features: CustomerFeatures):
     }])
 
     pred = model.predict(X)[0]
+
+    # Label : récent si année > 2010, ancien sinon
+    result_label = "recent" if int(pred) > 2010 else "ancien"
+
+    # Alimentation des métriques custom
+    prediction_counter.labels(result=result_label).inc()
+    prediction_duration.observe(time.time() - start)
 
     return PredictionResponse(
         prediction=int(pred),
