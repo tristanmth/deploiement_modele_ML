@@ -92,12 +92,14 @@ services:
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__WEBSERVER__WEB_SERVER_HOST: 0.0.0.0
+      PYTHONPATH: /opt/airflow/dags:/opt/airflow
     ports:
       - "8081:8080"
     volumes:
       - ./dags:/opt/airflow/dags
       - ./logs:/opt/airflow/logs
-    command: webserver
+    command: >
+      bash -c "pip install mlflow && airflow webserver"
 
   airflow-scheduler:
     image: apache/airflow:2.11.0
@@ -107,10 +109,12 @@ services:
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+      PYTHONPATH: /opt/airflow/dags:/opt/airflow
     volumes:
       - ./dags:/opt/airflow/dags
       - ./logs:/opt/airflow/logs
-    command: scheduler
+    command: >
+      bash -c "pip install mlflow && airflow scheduler"
 
 volumes:
   grafana_data:
