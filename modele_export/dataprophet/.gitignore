@@ -6,3 +6,4 @@ model.joblib
 *.pkl
 *.db
 help_data/
+logs/
