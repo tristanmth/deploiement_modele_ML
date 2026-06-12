@@ -3,7 +3,6 @@ __pycache__/
 mlflow_data/
 mlruns/
 model.joblib
-*.pkl
 *.db
 help_data/
 logs/
