@@ -6,7 +6,7 @@ from airflow import DAG
 from airflow.operators.python import PythonOperator
 from mlflow.tracking import MlflowClient
 
-RETRAIN_MODULE_PATH = Path.cwd()
+RETRAIN_MODULE_PATH = Path("/opt/airflow/project")
 MLFLOW_URI = os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:5000")
 EXPERIMENT_NAME = "arbre-prediction-retrain"
 
@@ -46,7 +46,7 @@ def check_new_run_in_mlflow():
 
     run = runs[0]
 
-    print(f"✅ run_id: {run.run_id}")
+    print(f"✅ run_id: {run.info.run_id}")
     print(f"📊 r2: {run.data.metrics.get('r2')}")
 
     return "run_found"

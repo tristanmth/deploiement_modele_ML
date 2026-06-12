@@ -80,6 +80,8 @@ services:
     volumes:
       - ./dags:/opt/airflow/dags
       - ./logs:/opt/airflow/logs
+      - .:/opt/airflow/project
+      - ../data:/opt/airflow/project/data
     entrypoint: bash -c "airflow db migrate && airflow users create --username admin --password admin --firstname admin --lastname admin --role Admin --email admin@admin.com || true"
 
   airflow-webserver:
@@ -92,14 +94,17 @@ services:
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__WEBSERVER__WEB_SERVER_HOST: 0.0.0.0
-      PYTHONPATH: /opt/airflow/dags:/opt/airflow
+      PYTHONPATH: /opt/airflow/project:/opt/airflow/dags
+      MLFLOW_TRACKING_URI: http://mlflow:5000
     ports:
       - "8081:8080"
     volumes:
       - ./dags:/opt/airflow/dags
       - ./logs:/opt/airflow/logs
+      - .:/opt/airflow/project
+      - ../data:/opt/airflow/project/data
     command: >
-      bash -c "pip install mlflow && airflow webserver"
+      bash -c "pip install mlflow scikit-learn pandas && airflow webserver"
 
   airflow-scheduler:
     image: apache/airflow:2.11.0
@@ -109,12 +114,15 @@ services:
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
-      PYTHONPATH: /opt/airflow/dags:/opt/airflow
+      PYTHONPATH: /opt/airflow/project:/opt/airflow/dags
+      MLFLOW_TRACKING_URI: http://mlflow:5000
     volumes:
       - ./dags:/opt/airflow/dags
       - ./logs:/opt/airflow/logs
+      - .:/opt/airflow/project
+      - ../data:/opt/airflow/project/data
     command: >
-      bash -c "pip install mlflow && airflow scheduler"
+      bash -c "pip install mlflow scikit-learn pandas && airflow scheduler"
 
 volumes:
   grafana_data:

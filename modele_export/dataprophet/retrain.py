@@ -30,8 +30,11 @@ def retrain():
     TARGET_COL        = "anneedeplantation"
     R2_STAGING_THRESHOLD = 0.60   # <-- seuil : nouvelle version promue en Staging si R² > ce seuil
     HELP_DATA_DIR     = "help_data"
-    BASE_DATA_PATH    = "../data/data.pkl"
-
+    BASE_DATA_PATH    = os.path.join(os.path.dirname(__file__), "data", "data.pkl")
+    
+    if not os.path.exists(BASE_DATA_PATH):
+        raise FileNotFoundError(f"Dataset introuvable: {BASE_DATA_PATH}")
+    
     PARAMS = {
         "n_estimators":     15,
         "max_depth":        15,
@@ -56,7 +59,7 @@ def retrain():
         print(f"📬 {len(feedback_files)} fichier(s) de feedback trouvé(s) dans {HELP_DATA_DIR}/")
         dfs = [df_base]
         for f in feedback_files:
-            try
+            try:
                 chunk = pd.read_pickle(f) if f.endswith(".pkl") else pd.read_csv(f)
                 dfs.append(chunk)
                 print(f"   ✅ {f} chargé ({len(chunk)} lignes)")

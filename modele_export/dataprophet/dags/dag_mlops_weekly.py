@@ -6,7 +6,8 @@ from airflow.operators.trigger_dagrun import TriggerDagRunOperator
 with DAG(
     dag_id="dag_mlops_weekly",
     start_date=datetime(2025, 1, 1),
-    schedule="0 6 * * 1",   # lundi à 06h00
+    schedule = None,
+    # schedule="0 6 * * 1",   # lundi à 06h00
     catchup=False,
     tags=["mlops", "weekly"],
 ) as dag:
