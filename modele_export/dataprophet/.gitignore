@@ -7,3 +7,5 @@ model.joblib
 *.db
 help_data/
 logs/
+airflow/
+mlflow_data/
