@@ -1,24 +1,10 @@
-FROM python:3.11-slim
+FROM python:3.10-slim
 
 WORKDIR /app
 
-RUN pip install --no-cache-dir \
-    numpy \
-    scipy \
-    matplotlib \
-    seaborn \
-    statsmodels \
-    sktime \
-    pandas \
-    plotly \
-    fastapi \
-    "uvicorn[standard]" \
-    scikit-learn \
-    joblib \
-    pydantic \
-    mlflow \
-    prometheus-client \
-    prometheus-fastapi-instrumentator
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
