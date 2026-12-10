@@ -22,7 +22,7 @@ mlflow.set_experiment("dataprophet-training")
 # -----------------------------
 # LOAD DATA
 # -----------------------------
-df = pd.read_pickle("../data/data.pkl")
+df = pd.read_pickle("data/data.pkl")
 target_col = "anneedeplantation"
 df = df.dropna(subset=[target_col])
 X = df.drop(columns=[target_col])
@@ -89,7 +89,8 @@ with mlflow.start_run():
         model,
         name="model",
         signature=signature,
-        registered_model_name="DataProphet"
+        registered_model_name="DataProphet",
+        serialization_format="cloudpickle"
     )
 
     print(f"✅ Modèle enregistré | RMSE: {rmse:.4f} | MAE: {mae:.4f} | R²: {r2:.4f}")
